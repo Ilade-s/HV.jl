@@ -39,3 +39,27 @@ function fpli_hv_exemple()
 
     
 end
+
+function fpli_hv(D::Matrix{Float64}, n::Int, d::Int, ref::Vector{Float64})
+
+    @show D
+    @show ref
+
+    # Julia is row-major while C is column-major, so we neeed to permute the dimensions of the matrix
+    Dt = permutedims(D) # LinearAlgebra.transpose does not work as it's a lazy operation, so the underlying data (sent as a pointer array to C) is still row-major
+
+    @show Dt
+
+    res = @ccall lib_path.fpli_hv(  Dt::Ptr{Cdouble}, 
+                                      n::Csize_t, 
+                                      d::Csize_t, 
+                                      ref::Ptr{Cdouble}
+                                   )::Cdouble
+
+    @show res
+
+    @show typeof(res)
+
+    return res
+    
+end

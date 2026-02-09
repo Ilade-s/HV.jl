@@ -1,6 +1,6 @@
 module HV
 
 include("HV_priv.jl")
-export fpli_hv_exemple, ROW_NUMBER, COLUMN_NUMBER
+export fpli_hv_exemple, fpli_hv
 
 end
