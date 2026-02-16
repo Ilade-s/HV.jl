@@ -1,14 +1,8 @@
 using Pkg.Artifacts
 
-ROW_NUMBER = 5 # rows number (number of solutions)
-COLUMN_NUMBER = 2 # column number (number of dimensions)
-
 lib_path = joinpath(artifact"HV", "libmoocore.so")
 
 function fpli_hv_exemple()
-
-    n = ROW_NUMBER
-    d = COLUMN_NUMBER
 
     D = [1.0 9.0; 3.0 8.0; 4.0 6.0; 7.0 4.0; 9.0 1.0]
     
@@ -17,13 +11,13 @@ function fpli_hv_exemple()
 
     ref = [10.0, 10.0]
 
-    @show D
-    @show ref
+    #@show D
+    #@show ref
 
     # Julia is row-major while C is column-major, so we neeed to permute the dimensions of the matrix
     Dt = permutedims(D) # LinearAlgebra.transpose does not work as it's a lazy operation, so the underlying data (sent as a pointer array to C) is still row-major
 
-    @show Dt
+    #@show Dt
 
     res = @ccall lib_path.fpli_hv(  Dt::Ptr{Cdouble}, 
                                       n::Csize_t, 
@@ -31,35 +25,107 @@ function fpli_hv_exemple()
                                       ref::Ptr{Cdouble}
                                    )::Cdouble
 
-    @show res
+    #@show res
 
-    @show typeof(res)
+    #@show typeof(res)
 
     return res
 
     
 end
 
-function fpli_hv(D::Matrix{Float64}, n::Int, d::Int, ref::Vector{Float64})
+function fpli_hv(data_points::Matrix{Float64}, n::Int, d::Int, ref::Vector{Float64}, verbose=false)
+    D = data_points
+    r = ref
+    
+    if verbose
+        @show D
+        @show r
+    end
+    
 
-    @show D
-    @show ref
-
-    # Julia is row-major while C is column-major, so we neeed to permute the dimensions of the matrix
+    # Julia is row-major while C is column-major, so we need to permute the dimensions of the matrix
     Dt = permutedims(D) # LinearAlgebra.transpose does not work as it's a lazy operation, so the underlying data (sent as a pointer array to C) is still row-major
 
-    @show Dt
+    if verbose
+        @show Dt
+    end
 
     res = @ccall lib_path.fpli_hv(  Dt::Ptr{Cdouble}, 
                                       n::Csize_t, 
-                                      d::Csize_t, 
-                                      ref::Ptr{Cdouble}
+                                      d::Cuint, 
+                                      r::Ptr{Cdouble}
                                    )::Cdouble
+    
 
-    @show res
-
-    @show typeof(res)
+    if verbose
+        @show res
+        @show typeof(res)
+    end
 
     return res
     
+end
+
+
+# computes the hypervolume for given data points and given reference point, in minimization
+# dimension of ref must be equal to column dimension of data_points matrix
+function _hv(data_points::Matrix{Float64}, ref::Vector{Float64}, verbose=false)
+
+    D = data_points
+    r = ref
+
+    if verbose
+        @show D
+        @show r
+    end
+
+    n, d = size(D)
+
+    # Julia is row-major while C is column-major, so we need to permute the dimensions of the matrix
+    Dt = permutedims(D) # LinearAlgebra.transpose does not work as it's a lazy operation, so the underlying data (sent as a pointer array to C) is still row-major
+
+    if verbose
+        @show Dt
+    end
+
+    res = @ccall lib_path.fpli_hv(  Dt::Ptr{Cdouble}, 
+                                      n::Csize_t, 
+                                      d::Cuint, 
+                                      r::Ptr{Cdouble}
+                                   )::Cdouble
+
+    
+    if verbose
+        @show res
+        @show typeof(res)
+    end
+    
+
+    return res
+    
+end
+
+function hv(data_points::Matrix{Float64}, ref::Vector{Float64}, maximize=false)
+    D = data_points
+    r = ref
+    if maximize == true # renvoie 0.0 quand utilisé ? 
+        D[:,:] = -D[:,:]
+        #r[:] = -r[:]
+    end
+    
+    return _hv(D, r)
+end
+
+function hv(data_points::Matrix{Float64}, ref::Vector{Float64}, maximizes::Vector{Bool})
+    D = data_points
+    r = ref
+    for imax in 1:(size(maximizes, 1))
+        if maximizes[imax]
+            D[:, imax] = -D[:, imax]
+            #r[imax] = -r[imax]
+        end
+    end
+    
+    return _hv(D, r)
 end
