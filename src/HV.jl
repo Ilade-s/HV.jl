@@ -1,6 +1,7 @@
 module HV
 
-include("HV_priv.jl")
-export fpli_hv_exemple, fpli_hv, _hv, hv
+#include("HV_priv.jl")
+include("hvxg.jl")
+export hypervolume
 
 end
