@@ -1,6 +1,9 @@
 # modified from https://pkgdocs.julialang.org/v1/artifacts/#Using-Artifacts
 repository_adress = "https://github.com/multi-objective/moocore.git"
 
+const libext     = Sys.iswindows() ? ".dll" : Sys.isapple() ? ".dylib" : ".so"
+const libwithext = "libmoocore" * libext
+
 println("Compiling MOOCORE as Artifact...")
 
 @show LOAD_PATH
@@ -25,7 +28,7 @@ HV_hash = create_artifact() do artifact_dir
     run(`git clone "$(repository_adress)" "repo/"`)
     cd("repo/c")
     run(`make shlibs`)
-    mv("libmoocore.so", joinpath(artifact_dir, "libmoocore.so"))
+    mv(libwithext, joinpath(artifact_dir, libwithext))
     # retirer source inutile après make ?
     cd("../..")
     rm("repo/", recursive=true)

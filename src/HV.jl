@@ -1,7 +1,6 @@
 module HV
 
-#include("HV_priv.jl")
-include("hvxg.jl")
-export hypervolume
+include("hv_priv.jl")
+export hypervolume, read_dataset
 
 end
