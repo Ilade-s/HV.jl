@@ -1,14 +1,11 @@
 # ==============================================================================
 # ==============================================================================
-using Pkg.Artifacts
+using libmoocore_jll
+
+# — Setting the path on the folder containing the Julia program
+libmoocore = libmoocore_jll.libmoocore
 
 
-# — Setting the absolute path on the folder containing the Julia program
-const libext     = Sys.iswindows() ? ".dll" : Sys.isapple() ? ".dylib" : ".so"
-const libmoocore = joinpath(artifact"HV", "libmoocore" * libext)
-
-println("extension according the OS : ", libext)
-println("path                       : ", libmoocore)
 
 
 # ==============================================================================

@@ -4,13 +4,11 @@ version = "1.0.0-DEV"
 authors = ["Raphaël Merlet"]
 
 [deps]
-BinaryBuilder = "12aac903-9f7c-5d81-afc2-d9565ea332ae"
-Pkg = "44cfe95a-1eb2-52ea-b672-e2afdf69b78f"
+libmoocore_jll = "b40a97f5-75aa-5801-8b7a-b693d3906842"
 
 [compat]
-BinaryBuilder = "0.6.6"
-Pkg = "1.12.1, 1"
 julia = "1.10.10"
+libmoocore_jll = "0.1.0"
 
 [extras]
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
